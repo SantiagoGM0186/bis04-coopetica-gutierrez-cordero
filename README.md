@@ -26,19 +26,24 @@ Sistema de escritorio para CoopeTica R.L., una cooperativa de ahorro y crédito 
 2. En NetBeans, ir a **File → Open Project** y abrir la carpeta `bis04-coopetica-gutierrez-cordero`.
 3. Si NetBeans muestra un aviso para resolver problemas del proyecto, aceptarlo.
 4. Compilar con **Clean and Build Project**.
-5. Ejecutar con **Run Project**. La ventana principal todavía está en desarrollo; este paso se actualizará cuando exista.
+5. Ejecutar con **Run Project**. Se abre la ventana principal de CoopeTica con un botón por módulo.
+6. Para correr las pruebas unitarias, usar **Test Project**. Las pruebas usan JUnit 4, que viene incluido en NetBeans.
+
+Al arrancar, el sistema crea la carpeta `datos` con sus archivos de texto si no existen. El formato de cada archivo está documentado en el manual técnico.
 
 ## Estado del proyecto
 
 | # | Módulo | Estado |
 |---|---|---|
-| 1 | Sucursales | En desarrollo |
-| 2 | Asociados | En desarrollo |
+| 1 | Sucursales | Pendiente |
+| 2 | Asociados | Pendiente |
 | 3 | Aportes | Pendiente |
-| 4 | Cuentas | En desarrollo |
-| 5 | Préstamos | Pendiente |
-| 6 | Cuotas | Pendiente |
-| 7 | Persistencia | Pendiente |
-| 8 | Reportes | Pendiente |
+| 4 | Cuentas | Completo: abrir cuentas de ahorro y corrientes, consultar saldo, depositar y retirar |
+| 5 | Préstamos | Completo: solicitud con generación automática de cuotas y dos políticas de interés |
+| 6 | Cuotas | Completo: listar cuotas de un préstamo y marcarlas como pagadas |
+| 7 | Persistencia | Completo para cuentas, préstamos y cuotas; falta conectar sucursales y asociados |
+| 8 | Reportes | Parcial: el reporte de préstamos activos funciona y se guarda con JFileChooser; falta el de asociados por sucursal |
+
+Mientras no existan los módulos de Sucursales y Asociados, Cuentas y Préstamos reciben la cédula del asociado sin verificar que esté registrado.
 
 El diagrama de clases está en `docs/modelo.puml`.

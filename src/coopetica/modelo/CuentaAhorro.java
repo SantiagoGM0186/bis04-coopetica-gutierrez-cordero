@@ -9,11 +9,12 @@ public class CuentaAhorro extends Cuenta {
      * Crea una cuenta de ahorro.
      *
      * @param numeroCuenta numero que identifica la cuenta
+     * @param cedulaAsociado cedula del asociado al que pertenece la cuenta
      * @param saldoInicial saldo con el que se abre la cuenta, no puede ser negativo
-     * @throws IllegalArgumentException si el numero esta vacio o el saldo inicial es negativo
+     * @throws IllegalArgumentException si algun dato no es valido
      */
-    public CuentaAhorro(String numeroCuenta, double saldoInicial) {
-        super(numeroCuenta, saldoInicial);
+    public CuentaAhorro(String numeroCuenta, String cedulaAsociado, double saldoInicial) {
+        super(numeroCuenta, cedulaAsociado, saldoInicial);
     }
 
     /**
@@ -34,7 +35,7 @@ public class CuentaAhorro extends Cuenta {
     }
 
     /**
-     * Devuelve el tipo, el numero y el saldo de la cuenta.
+     * Devuelve el tipo y los datos de la cuenta.
      *
      * @return el texto con los datos de la cuenta de ahorro
      */
