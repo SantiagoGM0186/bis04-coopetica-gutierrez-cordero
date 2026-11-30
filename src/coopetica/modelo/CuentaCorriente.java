@@ -11,12 +11,14 @@ public class CuentaCorriente extends Cuenta {
      * Crea una cuenta corriente.
      *
      * @param numeroCuenta numero que identifica la cuenta
+     * @param cedulaAsociado cedula del asociado al que pertenece la cuenta
      * @param saldoInicial saldo con el que se abre la cuenta, no puede ser negativo
      * @param limiteSobregiro monto maximo que el saldo puede quedar en negativo, no puede ser negativo
      * @throws IllegalArgumentException si algun dato no es valido
      */
-    public CuentaCorriente(String numeroCuenta, double saldoInicial, double limiteSobregiro) {
-        super(numeroCuenta, saldoInicial);
+    public CuentaCorriente(String numeroCuenta, String cedulaAsociado, double saldoInicial,
+            double limiteSobregiro) {
+        super(numeroCuenta, cedulaAsociado, saldoInicial);
         if (limiteSobregiro < 0) {
             throw new IllegalArgumentException("El limite de sobregiro no puede ser negativo.");
         }
@@ -50,7 +52,7 @@ public class CuentaCorriente extends Cuenta {
     }
 
     /**
-     * Devuelve el tipo, el numero, el saldo y el limite de sobregiro de la cuenta.
+     * Devuelve el tipo, los datos y el limite de sobregiro de la cuenta.
      *
      * @return el texto con los datos de la cuenta corriente
      */
