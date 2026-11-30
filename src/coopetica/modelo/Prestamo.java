@@ -12,6 +12,7 @@ import java.util.ArrayList;
 public class Prestamo {
 
     private String numeroPrestamo;
+    private String cedulaAsociado;
     private double monto;
     private int plazoMeses;
     private LocalDate fechaSolicitud;
@@ -24,16 +25,20 @@ public class Prestamo {
      * La primera cuota vence un mes despues de la fecha de solicitud.
      *
      * @param numeroPrestamo numero que identifica el prestamo
+     * @param cedulaAsociado cedula del asociado que solicita el prestamo
      * @param monto monto solicitado, debe ser mayor que cero
      * @param plazoMeses cantidad de meses, debe ser mayor que cero
      * @param fechaSolicitud fecha en que se solicita el prestamo
      * @param estrategia politica de interes con la que se calculan las cuotas
      * @throws IllegalArgumentException si algun dato no es valido
      */
-    public Prestamo(String numeroPrestamo, double monto, int plazoMeses,
+    public Prestamo(String numeroPrestamo, String cedulaAsociado, double monto, int plazoMeses,
             LocalDate fechaSolicitud, EstrategiaInteres estrategia) {
         if (numeroPrestamo == null || numeroPrestamo.trim().isEmpty()) {
             throw new IllegalArgumentException("El numero de prestamo es obligatorio.");
+        }
+        if (cedulaAsociado == null || cedulaAsociado.trim().isEmpty()) {
+            throw new IllegalArgumentException("La cedula del asociado es obligatoria.");
         }
         if (monto <= 0) {
             throw new IllegalArgumentException("El monto del prestamo debe ser mayor que cero.");
@@ -48,12 +53,37 @@ public class Prestamo {
             throw new IllegalArgumentException("Debe indicar la politica de interes.");
         }
         this.numeroPrestamo = numeroPrestamo.trim();
+        this.cedulaAsociado = cedulaAsociado.trim();
         this.monto = monto;
         this.plazoMeses = plazoMeses;
         this.fechaSolicitud = fechaSolicitud;
         this.activo = true;
         this.cuotas = new ArrayList<>();
         generarCuotas(estrategia);
+    }
+
+    /**
+     * Reconstruye un prestamo que ya existia, con sus cuotas tal como se
+     * guardaron. Lo usa la capa de datos al leer el archivo, para no volver a
+     * calcular las cuotas.
+     *
+     * @param numeroPrestamo numero que identifica el prestamo
+     * @param cedulaAsociado cedula del asociado que solicito el prestamo
+     * @param monto monto solicitado
+     * @param plazoMeses cantidad de meses
+     * @param fechaSolicitud fecha en que se solicito el prestamo
+     * @param activo si el prestamo sigue activo
+     * @param cuotas cuotas guardadas del prestamo
+     */
+    public Prestamo(String numeroPrestamo, String cedulaAsociado, double monto, int plazoMeses,
+            LocalDate fechaSolicitud, boolean activo, ArrayList<Cuota> cuotas) {
+        this.numeroPrestamo = numeroPrestamo;
+        this.cedulaAsociado = cedulaAsociado;
+        this.monto = monto;
+        this.plazoMeses = plazoMeses;
+        this.fechaSolicitud = fechaSolicitud;
+        this.activo = activo;
+        this.cuotas = new ArrayList<>(cuotas);
     }
 
     private void generarCuotas(EstrategiaInteres estrategia) {
@@ -71,6 +101,15 @@ public class Prestamo {
      */
     public String getNumeroPrestamo() {
         return numeroPrestamo;
+    }
+
+    /**
+     * Devuelve la cedula del asociado que solicito el prestamo.
+     *
+     * @return la cedula del asociado
+     */
+    public String getCedulaAsociado() {
+        return cedulaAsociado;
     }
 
     /**
@@ -164,12 +203,13 @@ public class Prestamo {
     /**
      * Devuelve los datos principales del prestamo.
      *
-     * @return el texto con el numero, monto, plazo, fecha y estado del prestamo
+     * @return el texto con el numero, asociado, monto, plazo, fecha y estado del prestamo
      */
     @Override
     public String toString() {
         String estado = activo ? "Activo" : "Inactivo";
-        return "Prestamo " + numeroPrestamo + " - Monto: " + monto + " - Plazo: "
-                + plazoMeses + " meses - Solicitado: " + fechaSolicitud + " - " + estado;
+        return "Prestamo " + numeroPrestamo + " - Asociado: " + cedulaAsociado
+                + " - Monto: " + monto + " - Plazo: " + plazoMeses + " meses - Solicitado: "
+                + fechaSolicitud + " - " + estado;
     }
 }
