@@ -44,9 +44,11 @@ package coopetica.modelo {
 
     abstract class Cuenta {
         - numeroCuenta : String
+        - cedulaAsociado : String
         - saldo : double
-        + Cuenta(numeroCuenta : String, saldoInicial : double)
+        + Cuenta(numeroCuenta : String, cedulaAsociado : String, saldoInicial : double)
         + getNumeroCuenta() : String
+        + getCedulaAsociado() : String
         + getSaldo() : double
         # setSaldo(saldo : double) : void
         + depositar(monto : double) : void
@@ -55,14 +57,14 @@ package coopetica.modelo {
     }
 
     class CuentaAhorro {
-        + CuentaAhorro(numeroCuenta : String, saldoInicial : double)
+        + CuentaAhorro(numeroCuenta : String, cedulaAsociado : String, saldoInicial : double)
         + retirar(monto : double) : void
         + toString() : String
     }
 
     class CuentaCorriente {
         - limiteSobregiro : double
-        + CuentaCorriente(numeroCuenta : String, saldoInicial : double, limiteSobregiro : double)
+        + CuentaCorriente(numeroCuenta : String, cedulaAsociado : String, saldoInicial : double, limiteSobregiro : double)
         + getLimiteSobregiro() : double
         + retirar(monto : double) : void
         + toString() : String
@@ -70,14 +72,17 @@ package coopetica.modelo {
 
     class Prestamo {
         - numeroPrestamo : String
+        - cedulaAsociado : String
         - monto : double
         - plazoMeses : int
         - fechaSolicitud : LocalDate
         - activo : boolean
         - cuotas : ArrayList<Cuota>
-        + Prestamo(numeroPrestamo : String, monto : double, plazoMeses : int, fechaSolicitud : LocalDate, estrategia : EstrategiaInteres)
+        + Prestamo(numeroPrestamo : String, cedulaAsociado : String, monto : double, plazoMeses : int, fechaSolicitud : LocalDate, estrategia : EstrategiaInteres)
+        + Prestamo(numeroPrestamo : String, cedulaAsociado : String, monto : double, plazoMeses : int, fechaSolicitud : LocalDate, activo : boolean, cuotas : ArrayList<Cuota>)
         - generarCuotas(estrategia : EstrategiaInteres) : void
         + getNumeroPrestamo() : String
+        + getCedulaAsociado() : String
         + getMonto() : double
         + getPlazoMeses() : int
         + getFechaSolicitud() : LocalDate
@@ -120,15 +125,105 @@ package coopetica.logica {
         + InteresFijo(porcentaje : double)
         + calcularInteres(monto : double, plazoMeses : int) : double
     }
+
+    class Validador {
+        - Validador()
+        + {static} obligatorio(texto : String, nombreCampo : String) : String
+        + {static} decimal(texto : String, nombreCampo : String) : double
+        + {static} entero(texto : String, nombreCampo : String) : int
+    }
+
+    class CuentaServicio {
+        - dao : CuentaDAO
+        + CuentaServicio()
+        + abrirCuentaAhorro(cedula : String, saldoInicialTexto : String) : Cuenta
+        + abrirCuentaCorriente(cedula : String, saldoInicialTexto : String, limiteTexto : String) : Cuenta
+        + depositar(numeroCuenta : String, montoTexto : String) : Cuenta
+        + retirar(numeroCuenta : String, montoTexto : String) : Cuenta
+        + consultarCuenta(numeroCuenta : String) : Cuenta
+        + cuentasDeAsociado(cedula : String) : ArrayList<Cuenta>
+        - buscarEn(cuentas : ArrayList<Cuenta>, numeroCuenta : String) : Cuenta
+        - siguienteNumero(cuentas : ArrayList<Cuenta>) : String
+    }
+
+    class PrestamoServicio {
+        + {static} INTERES_SIMPLE : String
+        + {static} INTERES_FIJO : String
+        - dao : PrestamoDAO
+        + PrestamoServicio()
+        + {static} getPoliticasInteres() : String[]
+        + crearEstrategia(politica : String) : EstrategiaInteres
+        + solicitarPrestamo(cedula : String, montoTexto : String, plazoTexto : String, politica : String) : Prestamo
+        + listarPrestamosActivos() : ArrayList<Prestamo>
+        + buscarPrestamo(numeroPrestamo : String) : Prestamo
+        + listarCuotas(numeroPrestamo : String) : ArrayList<Cuota>
+        + pagarCuota(numeroPrestamo : String, numeroCuotaTexto : String) : Prestamo
+        + saldoPendiente(prestamo : Prestamo) : double
+        - buscarEn(prestamos : ArrayList<Prestamo>, numeroPrestamo : String) : Prestamo
+        - siguienteNumero(prestamos : ArrayList<Prestamo>) : String
+    }
+
+    interface Reportable {
+        + getTitulo() : String
+        + generar() : String
+    }
+
+    class ReportePrestamosActivos {
+        - servicio : PrestamoServicio
+        + ReportePrestamosActivos()
+        + getTitulo() : String
+        + generar() : String
+    }
+
+    class ReporteServicio {
+        - gestor : GestorPersistencia
+        + ReporteServicio()
+        + guardar(reporte : Reportable, ruta : String) : void
+    }
 }
 
 package coopetica.datos {
 
     class GestorPersistencia <<Singleton>> {
+        + {static} SEPARADOR : String
+        + {static} ARCHIVO_SUCURSALES : String
+        + {static} ARCHIVO_ASOCIADOS : String
+        + {static} ARCHIVO_CUENTAS : String
+        + {static} ARCHIVO_PRESTAMOS : String
+        + {static} ARCHIVO_CUOTAS : String
         - {static} instancia : GestorPersistencia
+        - carpeta : File
         - GestorPersistencia()
         + {static} getInstancia() : GestorPersistencia
+        - verificarArchivos() : void
+        + leerLineas(nombreArchivo : String) : ArrayList<String>
+        + escribirLineas(nombreArchivo : String, lineas : ArrayList<String>) : void
+        + guardarArchivo(ruta : String, contenido : String) : void
     }
+
+    class CuentaDAO {
+        - gestor : GestorPersistencia
+        + CuentaDAO()
+        + listar() : ArrayList<Cuenta>
+        + guardar(cuentas : ArrayList<Cuenta>) : void
+    }
+
+    class PrestamoDAO {
+        - gestor : GestorPersistencia
+        + PrestamoDAO()
+        + listar() : ArrayList<Prestamo>
+        - leerCuotas(numeroPrestamo : String, lineas : ArrayList<String>) : ArrayList<Cuota>
+        + guardar(prestamos : ArrayList<Prestamo>) : void
+    }
+}
+
+package coopetica.presentacion {
+
+    class VentanaPrincipal
+    class VentanaCuentas
+    class VentanaPrestamos
+    class VentanaCuotas
+    class VentanaReportes
 }
 
 Sucursal "1" o-- "0..*" Asociado : agrupa
@@ -142,5 +237,27 @@ Cuenta <|-- CuentaCorriente
 
 EstrategiaInteres <|.. InteresSimple
 EstrategiaInteres <|.. InteresFijo
+Reportable <|.. ReportePrestamosActivos
+
+CuentaDAO "*" --> "1" GestorPersistencia : usa
+PrestamoDAO "*" --> "1" GestorPersistencia : usa
+ReporteServicio "*" --> "1" GestorPersistencia : usa
+CuentaServicio "1" --> "1" CuentaDAO : dao
+PrestamoServicio "1" --> "1" PrestamoDAO : dao
+ReportePrestamosActivos "1" --> "1" PrestamoServicio : servicio
+CuentaServicio ..> Validador
+PrestamoServicio ..> Validador
+PrestamoServicio ..> EstrategiaInteres : crea
+ReporteServicio ..> Reportable : guarda
+
+VentanaPrincipal ..> VentanaCuentas
+VentanaPrincipal ..> VentanaPrestamos
+VentanaPrincipal ..> VentanaCuotas
+VentanaPrincipal ..> VentanaReportes
+VentanaCuentas --> CuentaServicio
+VentanaPrestamos --> PrestamoServicio
+VentanaCuotas --> PrestamoServicio
+VentanaReportes --> ReporteServicio
+VentanaReportes --> "1..*" Reportable
 
 @enduml
