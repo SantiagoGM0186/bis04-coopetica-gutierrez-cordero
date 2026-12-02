@@ -35,15 +35,13 @@ Al arrancar, el sistema crea la carpeta `datos` con sus archivos de texto si no 
 
 | # | Módulo | Estado |
 |---|---|---|
-| 1 | Sucursales | Pendiente |
-| 2 | Asociados | Pendiente |
-| 3 | Aportes | Pendiente |
+| 1 | Sucursales | Completo: registrar y listar sucursales |
+| 2 | Asociados | Completo: registrar asociados en una sucursal, buscar por cédula y listar |
+| 3 | Aportes | Completo: depositar y retirar aportes, consultar saldo de aportes |
 | 4 | Cuentas | Completo: abrir cuentas de ahorro y corrientes, consultar saldo, depositar y retirar |
 | 5 | Préstamos | Completo: solicitud con generación automática de cuotas y dos políticas de interés |
 | 6 | Cuotas | Completo: listar cuotas de un préstamo y marcarlas como pagadas |
-| 7 | Persistencia | Completo para cuentas, préstamos y cuotas; falta conectar sucursales y asociados |
-| 8 | Reportes | Parcial: el reporte de préstamos activos funciona y se guarda con JFileChooser; falta el de asociados por sucursal |
-
-Mientras no existan los módulos de Sucursales y Asociados, Cuentas y Préstamos reciben la cédula del asociado sin verificar que esté registrado.
+| 7 | Persistencia | Completo: sucursales, asociados, cuentas, préstamos y cuotas |
+| 8 | Reportes | Completo: préstamos activos y asociados por sucursal, ambos se guardan con JFileChooser |
 
 El diagrama de clases está en `docs/modelo.puml`.
