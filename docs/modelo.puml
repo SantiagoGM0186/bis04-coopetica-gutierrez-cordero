@@ -39,6 +39,7 @@ package coopetica.modelo {
         + asignarPrestamo(prestamo : Prestamo) : void
         + tienePrestamoActivo() : boolean
         + equals(objeto : Object) : boolean
+        + hashCode() : int
         + toString() : String
     }
 
@@ -163,6 +164,30 @@ package coopetica.logica {
         - siguienteNumero(prestamos : ArrayList<Prestamo>) : String
     }
 
+    class SucursalServicio {
+        - sucursalDao : SucursalDAO
+        - asociadoDao : AsociadoDAO
+        + SucursalServicio()
+        + registrarSucursal(codigo : String, nombre : String) : Sucursal
+        + listarSucursales() : ArrayList<Sucursal>
+        + buscarSucursal(codigo : String) : Sucursal
+    }
+
+    class AsociadoServicio {
+        - sucursalDao : SucursalDAO
+        - asociadoDao : AsociadoDAO
+        + AsociadoServicio()
+        + registrarAsociado(cedula : String, nombre : String, codigoSucursal : String) : Asociado
+        + buscarAsociado(cedula : String) : Asociado
+        + sucursalDe(cedula : String) : Sucursal
+        + listarAsociados() : ArrayList<Asociado>
+        + depositarAporte(cedula : String, montoTexto : String) : Asociado
+        + retirarAporte(cedula : String, montoTexto : String) : Asociado
+        - cargar() : ArrayList<Sucursal>
+        - buscarEn(sucursales : ArrayList<Sucursal>, cedula : String) : Asociado
+        - siguienteNumero(sucursales : ArrayList<Sucursal>) : String
+    }
+
     interface Reportable {
         + getTitulo() : String
         + generar() : String
@@ -171,6 +196,13 @@ package coopetica.logica {
     class ReportePrestamosActivos {
         - servicio : PrestamoServicio
         + ReportePrestamosActivos()
+        + getTitulo() : String
+        + generar() : String
+    }
+
+    class ReporteAsociadosPorSucursal {
+        - servicio : SucursalServicio
+        + ReporteAsociadosPorSucursal()
         + getTitulo() : String
         + generar() : String
     }
@@ -201,6 +233,21 @@ package coopetica.datos {
         + guardarArchivo(ruta : String, contenido : String) : void
     }
 
+    class SucursalDAO {
+        - gestor : GestorPersistencia
+        + SucursalDAO()
+        + listar() : ArrayList<Sucursal>
+        + guardar(sucursales : ArrayList<Sucursal>) : void
+    }
+
+    class AsociadoDAO {
+        - gestor : GestorPersistencia
+        + AsociadoDAO()
+        + cargarEn(sucursales : ArrayList<Sucursal>) : void
+        + guardar(sucursales : ArrayList<Sucursal>) : void
+        - buscarSucursal(sucursales : ArrayList<Sucursal>, codigo : String) : Sucursal
+    }
+
     class CuentaDAO {
         - gestor : GestorPersistencia
         + CuentaDAO()
@@ -220,6 +267,9 @@ package coopetica.datos {
 package coopetica.presentacion {
 
     class VentanaPrincipal
+    class VentanaSucursales
+    class VentanaAsociados
+    class VentanaAportes
     class VentanaCuentas
     class VentanaPrestamos
     class VentanaCuotas
@@ -238,22 +288,39 @@ Cuenta <|-- CuentaCorriente
 EstrategiaInteres <|.. InteresSimple
 EstrategiaInteres <|.. InteresFijo
 Reportable <|.. ReportePrestamosActivos
+Reportable <|.. ReporteAsociadosPorSucursal
 
+SucursalDAO "*" --> "1" GestorPersistencia : usa
+AsociadoDAO "*" --> "1" GestorPersistencia : usa
 CuentaDAO "*" --> "1" GestorPersistencia : usa
 PrestamoDAO "*" --> "1" GestorPersistencia : usa
 ReporteServicio "*" --> "1" GestorPersistencia : usa
 CuentaServicio "1" --> "1" CuentaDAO : dao
 PrestamoServicio "1" --> "1" PrestamoDAO : dao
 ReportePrestamosActivos "1" --> "1" PrestamoServicio : servicio
+SucursalServicio --> SucursalDAO
+SucursalServicio --> AsociadoDAO
+AsociadoServicio --> SucursalDAO
+AsociadoServicio --> AsociadoDAO
+ReporteAsociadosPorSucursal "1" --> "1" SucursalServicio : servicio
+SucursalServicio ..> Validador
+AsociadoServicio ..> Validador
 CuentaServicio ..> Validador
 PrestamoServicio ..> Validador
 PrestamoServicio ..> EstrategiaInteres : crea
 ReporteServicio ..> Reportable : guarda
 
+VentanaPrincipal ..> VentanaSucursales
+VentanaPrincipal ..> VentanaAsociados
+VentanaPrincipal ..> VentanaAportes
 VentanaPrincipal ..> VentanaCuentas
 VentanaPrincipal ..> VentanaPrestamos
 VentanaPrincipal ..> VentanaCuotas
 VentanaPrincipal ..> VentanaReportes
+VentanaSucursales --> SucursalServicio
+VentanaAsociados --> AsociadoServicio
+VentanaAsociados --> SucursalServicio
+VentanaAportes --> AsociadoServicio
 VentanaCuentas --> CuentaServicio
 VentanaPrestamos --> PrestamoServicio
 VentanaCuotas --> PrestamoServicio

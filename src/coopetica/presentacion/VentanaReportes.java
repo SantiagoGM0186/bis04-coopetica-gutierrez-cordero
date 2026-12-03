@@ -1,6 +1,7 @@
 package coopetica.presentacion;
 
 import coopetica.logica.Reportable;
+import coopetica.logica.ReporteAsociadosPorSucursal;
 import coopetica.logica.ReportePrestamosActivos;
 import coopetica.logica.ReporteServicio;
 import java.awt.BorderLayout;
@@ -40,6 +41,7 @@ public class VentanaReportes extends JFrame {
         try {
             servicio = new ReporteServicio();
             reportes.add(new ReportePrestamosActivos());
+            reportes.add(new ReporteAsociadosPorSucursal());
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this, "No se pudieron abrir los archivos de datos.",
                     "Error", JOptionPane.ERROR_MESSAGE);
