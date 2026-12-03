@@ -29,6 +29,7 @@ public class PrestamoServicio {
     private static final double PORCENTAJE_FIJO = 0.10;
 
     private PrestamoDAO dao;
+    private AsociadoServicio asociados;
 
     /**
      * Crea el servicio de prestamos.
@@ -37,6 +38,7 @@ public class PrestamoServicio {
      */
     public PrestamoServicio() throws IOException {
         dao = new PrestamoDAO();
+        asociados = new AsociadoServicio();
     }
 
     /**
@@ -74,11 +76,11 @@ public class PrestamoServicio {
      * @param politica nombre de la politica de interes elegida
      * @return el prestamo creado, con sus cuotas
      * @throws IOException si no se pudo leer o guardar
-     * @throws IllegalArgumentException si algun dato no es valido o el asociado ya tiene un prestamo activo
+     * @throws IllegalArgumentException si algun dato no es valido, la cedula no es de un asociado registrado o el asociado ya tiene un prestamo activo
      */
     public Prestamo solicitarPrestamo(String cedula, String montoTexto, String plazoTexto,
             String politica) throws IOException {
-        String cedulaValida = Validador.obligatorio(cedula, "cedula");
+        String cedulaValida = asociados.buscarAsociado(cedula).getCedula();
         double monto = Validador.decimal(montoTexto, "monto");
         int plazo = Validador.entero(plazoTexto, "plazo");
         EstrategiaInteres estrategia = crearEstrategia(politica);
