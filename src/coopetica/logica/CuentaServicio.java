@@ -9,11 +9,13 @@ import java.util.ArrayList;
 
 /**
  * Reglas del modulo de cuentas: abrir cuentas de ahorro y corrientes,
- * consultar saldo, depositar y retirar. Cada cambio se guarda en el archivo.
+ * consultar saldo, depositar y retirar. Solo se abren cuentas a asociados
+ * registrados. Cada cambio se guarda en el archivo.
  */
 public class CuentaServicio {
 
     private CuentaDAO dao;
+    private AsociadoServicio asociados;
 
     /**
      * Crea el servicio de cuentas.
@@ -22,6 +24,7 @@ public class CuentaServicio {
      */
     public CuentaServicio() throws IOException {
         dao = new CuentaDAO();
+        asociados = new AsociadoServicio();
     }
 
     /**
@@ -31,10 +34,10 @@ public class CuentaServicio {
      * @param saldoInicialTexto saldo inicial escrito por la persona usuaria
      * @return la cuenta abierta, con su numero ya asignado
      * @throws IOException si no se pudo guardar
-     * @throws IllegalArgumentException si algun dato no es valido
+     * @throws IllegalArgumentException si algun dato no es valido o la cedula no es de un asociado registrado
      */
     public Cuenta abrirCuentaAhorro(String cedula, String saldoInicialTexto) throws IOException {
-        String cedulaValida = Validador.obligatorio(cedula, "cedula");
+        String cedulaValida = asociados.buscarAsociado(cedula).getCedula();
         double saldo = Validador.decimal(saldoInicialTexto, "saldo inicial");
         ArrayList<Cuenta> cuentas = dao.listar();
         Cuenta cuenta = new CuentaAhorro(siguienteNumero(cuentas), cedulaValida, saldo);
@@ -51,11 +54,11 @@ public class CuentaServicio {
      * @param limiteTexto limite de sobregiro escrito por la persona usuaria
      * @return la cuenta abierta, con su numero ya asignado
      * @throws IOException si no se pudo guardar
-     * @throws IllegalArgumentException si algun dato no es valido
+     * @throws IllegalArgumentException si algun dato no es valido o la cedula no es de un asociado registrado
      */
     public Cuenta abrirCuentaCorriente(String cedula, String saldoInicialTexto, String limiteTexto)
             throws IOException {
-        String cedulaValida = Validador.obligatorio(cedula, "cedula");
+        String cedulaValida = asociados.buscarAsociado(cedula).getCedula();
         double saldo = Validador.decimal(saldoInicialTexto, "saldo inicial");
         double limite = Validador.decimal(limiteTexto, "limite de sobregiro");
         ArrayList<Cuenta> cuentas = dao.listar();
