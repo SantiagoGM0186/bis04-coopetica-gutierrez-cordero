@@ -136,6 +136,7 @@ package coopetica.logica {
 
     class CuentaServicio {
         - dao : CuentaDAO
+        - asociados : AsociadoServicio
         + CuentaServicio()
         + abrirCuentaAhorro(cedula : String, saldoInicialTexto : String) : Cuenta
         + abrirCuentaCorriente(cedula : String, saldoInicialTexto : String, limiteTexto : String) : Cuenta
@@ -151,6 +152,7 @@ package coopetica.logica {
         + {static} INTERES_SIMPLE : String
         + {static} INTERES_FIJO : String
         - dao : PrestamoDAO
+        - asociados : AsociadoServicio
         + PrestamoServicio()
         + {static} getPoliticasInteres() : String[]
         + crearEstrategia(politica : String) : EstrategiaInteres
@@ -296,6 +298,8 @@ CuentaDAO "*" --> "1" GestorPersistencia : usa
 PrestamoDAO "*" --> "1" GestorPersistencia : usa
 ReporteServicio "*" --> "1" GestorPersistencia : usa
 CuentaServicio "1" --> "1" CuentaDAO : dao
+CuentaServicio "1" --> "1" AsociadoServicio : verifica cedula
+PrestamoServicio "1" --> "1" AsociadoServicio : verifica cedula
 PrestamoServicio "1" --> "1" PrestamoDAO : dao
 ReportePrestamosActivos "1" --> "1" PrestamoServicio : servicio
 SucursalServicio --> SucursalDAO
